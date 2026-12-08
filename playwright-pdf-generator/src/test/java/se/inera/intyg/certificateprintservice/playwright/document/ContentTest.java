@@ -20,6 +20,7 @@ package se.inera.intyg.certificateprintservice.playwright.document;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.ATTRIBUTES;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.BR;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.CLASS;
@@ -36,6 +37,7 @@ import static se.inera.intyg.certificateprintservice.playwright.document.Constan
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.attributes;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.attributesSize;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
@@ -72,7 +74,7 @@ class ContentTest {
   private static final String SKICKA_INTYG_TILL_MOTTAGARE = "Skicka intyg till mottagare";
   private static final String KAN_EJ_SKICKA_INTYG_TILL_MOTTAGARE = "Hantera intyg";
   private static final String INFO_1177 =
-      "Du kan hantera ditt intyg genom att logga in på 1177.se Där kan du till exempel skicka intyget till mottagaren";
+      "Du kan hantera ditt intyg genom att logga in på 1177.se. Där kan du till exempel skicka intyget till mottagaren.";
   private static final String KAN_EJ_SKICKA_INFO_1177 =
       "Du kan hantera ditt intyg genom att logga in på 1177.se";
   private static final String DRAFT_ALERT_MESSAGE =
@@ -172,7 +174,11 @@ class ContentTest {
               () -> assertEquals(H1, element.tag(), TAG_TYPE),
               () -> assertEquals(0, element.children().size(), NUM_CHILDREN),
               () -> assertEquals(1, attributesSize(element), NUM_ATTRIBUTES),
-              () -> assertEquals("%s".formatted(CERTIFICATE_TYPE), element.text(), TEXT),
+              () ->
+                  assertEquals(
+                      "%s (%s)".formatted(CERTIFICATE_NAME, CERTIFICATE_TYPE),
+                      element.text(),
+                      TEXT),
               () ->
                   assertEquals(
                       "absolute h-px w-[17cm] text-[1px] -z-50 text-white",
@@ -283,7 +289,7 @@ class ContentTest {
         final var element = content.create().child(1);
         assertAll(
             () -> assertEquals(DIV, element.tag(), TAG_TYPE),
-            () -> assertEquals(5, element.children().size(), NUM_CHILDREN),
+            () -> assertEquals(3, element.children().size(), NUM_CHILDREN),
             () -> assertEquals(1, attributesSize(element), NUM_ATTRIBUTES),
             () ->
                 assertEquals(
@@ -306,7 +312,7 @@ class ContentTest {
               () -> assertEquals(CATEGORY_NAME, element.text(), TEXT),
               () ->
                   assertEquals(
-                      "text-base font-bold uppercase border-b border-black border-solid px-[5mm]",
+                      "text-base font-bold uppercase border-b border-black border-solid px-[5mm] break-after-avoid",
                       attributes(element, CLASS),
                       ATTRIBUTES));
         }
@@ -314,7 +320,7 @@ class ContentTest {
         @Test
         void questionName() {
           final var content = contentBuilder.isDraft(true).signDate(null).isSent(false).build();
-          final var element = content.create().child(1).child(1);
+          final var element = content.create().child(1).child(1).child(0);
           assertAll(
               () -> assertEquals(H3, element.tag(), TAG_TYPE),
               () -> assertEquals(0, element.children().size(), NUM_CHILDREN),
@@ -330,7 +336,7 @@ class ContentTest {
         @Test
         void questionValue() {
           final var content = contentBuilder.isDraft(true).signDate(null).isSent(false).build();
-          final var element = content.create().child(1).child(2);
+          final var element = content.create().child(1).child(1).child(1);
           assertAll(
               () -> assertEquals(P, element.tag(), TAG_TYPE),
               () -> assertEquals(0, element.children().size(), NUM_CHILDREN),
@@ -343,7 +349,7 @@ class ContentTest {
         @Test
         void subQuestionName() {
           final var content = contentBuilder.isDraft(true).signDate(null).isSent(false).build();
-          final var element = content.create().child(1).child(3);
+          final var element = content.create().child(1).child(2).child(0);
           assertAll(
               () -> assertEquals(H3, element.tag(), TAG_TYPE),
               () -> assertEquals(0, element.children().size(), NUM_CHILDREN),
@@ -359,7 +365,7 @@ class ContentTest {
         @Test
         void subQuestionValue() {
           final var content = contentBuilder.isDraft(true).signDate(null).isSent(false).build();
-          final var element = content.create().child(1).child(4);
+          final var element = content.create().child(1).child(2).child(1);
           assertAll(
               () -> assertEquals(P, element.tag(), TAG_TYPE),
               () -> assertEquals(0, element.children().size(), NUM_CHILDREN),
@@ -394,6 +400,21 @@ class ContentTest {
             () -> assertEquals(3, element.children().size(), NUM_CHILDREN),
             () -> assertEquals(1, attributesSize(element), ATTRIBUTES),
             () -> assertEquals("break-inside-avoid", attributes(element, CLASS), ATTRIBUTES));
+      }
+
+      @Test
+      void issuerInfoWrapperDraftWithQualifications() {
+        final var content =
+            contentBuilder
+                .isDraft(true)
+                .signDate(null)
+                .issuerQualifications(List.of("Överläkare", "Läkare"))
+                .build();
+        final var element = content.create().child(2);
+        assertAll(
+            () -> assertEquals(1, element.children().size(), NUM_CHILDREN),
+            () -> assertFalse(element.text().contains("Överläkare"), TEXT),
+            () -> assertFalse(element.text().contains("Läkare"), TEXT));
       }
 
       @Nested
@@ -467,6 +488,67 @@ class ContentTest {
                 () -> assertEquals(0, element.children().size(), NUM_CHILDREN),
                 () -> assertEquals(0, attributesSize(element), ATTRIBUTES),
                 () -> assertEquals(ISSUER_NAME, element.text(), TEXT));
+          }
+
+          @Test
+          void issuerQualifications() {
+            final var content =
+                contentBuilder
+                    .isDraft(false)
+                    .signDate(SIGN_DATE)
+                    .issuerQualifications(
+                        List.of("Överläkare", "Geriatrik", "Allmänmedicin", "Läkare"))
+                    .build();
+            final var issuerNameDiv = content.create().child(2).child(0);
+            assertAll(
+                () -> assertEquals(3, issuerNameDiv.children().size(), NUM_CHILDREN),
+                () -> assertEquals(P, issuerNameDiv.child(2).tag(), TAG_TYPE),
+                () -> assertEquals(0, attributesSize(issuerNameDiv.child(2)), ATTRIBUTES),
+                () ->
+                    assertEquals(
+                        "Överläkare, Geriatrik, Allmänmedicin, Läkare",
+                        issuerNameDiv.child(2).text(),
+                        TEXT));
+          }
+
+          @Test
+          void issuerQualificationsSingle() {
+            final var content =
+                contentBuilder
+                    .isDraft(false)
+                    .signDate(SIGN_DATE)
+                    .issuerQualifications(List.of("Läkare"))
+                    .build();
+            final var issuerNameDiv = content.create().child(2).child(0);
+            assertAll(
+                () -> assertEquals(3, issuerNameDiv.children().size(), NUM_CHILDREN),
+                () -> assertEquals("Läkare", issuerNameDiv.child(2).text(), TEXT));
+          }
+
+          @Test
+          void issuerQualificationsMissing() {
+            final var signed = contentBuilder.isDraft(false).signDate(SIGN_DATE);
+            final var withoutListDiv =
+                signed.issuerQualifications(null).build().create().child(2).child(0);
+            final var onlyBlankDiv =
+                signed.issuerQualifications(List.of(" ")).build().create().child(2).child(0);
+            assertAll(
+                () -> assertEquals(2, withoutListDiv.children().size(), NUM_CHILDREN),
+                () -> assertEquals(2, onlyBlankDiv.children().size(), NUM_CHILDREN));
+          }
+
+          @Test
+          void issuerQualificationsSkipsNullAndBlankEntries() {
+            final var content =
+                contentBuilder
+                    .isDraft(false)
+                    .signDate(SIGN_DATE)
+                    .issuerQualifications(Arrays.asList("A", null, " ", "B"))
+                    .build();
+            final var issuerNameDiv = content.create().child(2).child(0);
+            assertAll(
+                () -> assertEquals(3, issuerNameDiv.children().size(), NUM_CHILDREN),
+                () -> assertEquals("A, B", issuerNameDiv.child(2).text(), TEXT));
           }
         }
 

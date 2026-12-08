@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.inera.intyg.certificateprintservice.application.print.general.dto.GeneralPrintTextDTO;
@@ -45,6 +46,8 @@ class PrintCertificateMetadataConverterTest {
   private static final String APPLICATION_ORIGIN = "applicationOrigin";
   private static final String PERSON_ID = "personId";
   private static final String DESCRIPTION = "description";
+  private static final String WATERMARK_TEXT = "LÅST UTKAST";
+  private static final List<String> ISSUER_QUALIFICATIONS = List.of("Överläkare", "Läkare");
   private static final PrintCertificateMetadataDTO METADATA_DTO =
       PrintCertificateMetadataDTO.builder()
           .name(NAME)
@@ -66,6 +69,8 @@ class PrintCertificateMetadataConverterTest {
                   .draftAlertInfoText("draftAlertInfoText")
                   .build())
           .revoked(true)
+          .watermarkText(WATERMARK_TEXT)
+          .issuerQualifications(ISSUER_QUALIFICATIONS)
           .build();
   private static final PrintCertificateMetadataDTO METADATA_DTO_GENERAL_TEXT_MISSING =
       PrintCertificateMetadataDTO.builder()
@@ -201,5 +206,34 @@ class PrintCertificateMetadataConverterTest {
   void shallConvertRevokedFalseByDefault() {
     assertFalse(
         printCertificateMetadataConverter.convert(METADATA_DTO_GENERAL_TEXT_MISSING).isRevoked());
+  }
+
+  @Test
+  void shallConvertWatermarkText() {
+    assertEquals(
+        WATERMARK_TEXT, printCertificateMetadataConverter.convert(METADATA_DTO).getWatermarkText());
+  }
+
+  @Test
+  void shallConvertWatermarkTextNullWhenMissing() {
+    assertNull(
+        printCertificateMetadataConverter
+            .convert(METADATA_DTO_GENERAL_TEXT_MISSING)
+            .getWatermarkText());
+  }
+
+  @Test
+  void shallConvertIssuerQualifications() {
+    assertEquals(
+        ISSUER_QUALIFICATIONS,
+        printCertificateMetadataConverter.convert(METADATA_DTO).getIssuerQualifications());
+  }
+
+  @Test
+  void shallConvertIssuerQualificationsNullWhenMissing() {
+    assertNull(
+        printCertificateMetadataConverter
+            .convert(METADATA_DTO_GENERAL_TEXT_MISSING)
+            .getIssuerQualifications());
   }
 }

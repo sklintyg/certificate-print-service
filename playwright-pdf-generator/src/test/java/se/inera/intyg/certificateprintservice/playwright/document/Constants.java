@@ -38,7 +38,6 @@ public class Constants {
   public static final String CLASS = "class";
   public static final String STYLE = "style";
   public static final String TITLE = "title";
-  public static final String SCRIPT = "script";
 
   public static final Tag A = Tag.valueOf("a");
   public static final Tag P = Tag.valueOf("p");

@@ -18,6 +18,9 @@
  */
 package se.inera.intyg.certificateprintservice.playwright.element;
 
+import static se.inera.intyg.certificateprintservice.playwright.document.Constants.ALT;
+import static se.inera.intyg.certificateprintservice.playwright.document.Constants.SRC;
+import static se.inera.intyg.certificateprintservice.playwright.document.Constants.STYLE;
 import static se.inera.intyg.certificateprintservice.playwright.element.ElementProvider.element;
 
 import java.util.List;
@@ -27,9 +30,14 @@ import lombok.NoArgsConstructor;
 import org.jsoup.nodes.Element;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueLabeledList;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueTable;
+import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.MessageLevel;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BasicElementFactory {
+
+  private static final String MESSAGE_STYLE =
+      "margin: 1mm 5mm; padding: 2mm 3mm; border: 1px solid %s; background-color: %s; color: #383d42;"
+          + " display: flex; gap: 8px; align-items: flex-start;";
 
   public static Element table(ElementValueTable tableValue) {
     final var headerColumns = tableValue.getHeadings().size();
@@ -91,6 +99,22 @@ public class BasicElementFactory {
 
   public static Element p(String text) {
     return new Element(Tag.P.toString()).addClass("text-sm italic px-[5mm]").appendText(text);
+  }
+
+  public static Element message(String text, MessageLevel level) {
+    final var style =
+        switch (level) {
+          case INFO -> MESSAGE_STYLE.formatted("#1775d3", "#f6fafe");
+          case OBSERVE -> MESSAGE_STYLE.formatted("#bd7100", "#fffbf2");
+        };
+    return element(Tag.DIV)
+        .attr(STYLE, style)
+        .appendChild(
+            element(Tag.IMG)
+                .attr(STYLE, "width: 24px; height: 24px; flex-shrink: 0;")
+                .attr(SRC, MessageIcon.dataUri(level))
+                .attr(ALT, ""))
+        .appendChild(element(Tag.P).addClass("text-sm leading-[23px]").appendText(text));
   }
 
   private static Element tr(List<String> rowValues, int headerColumns, int valueColumns) {

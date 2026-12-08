@@ -44,6 +44,7 @@ class ContentConverterTest {
   private static final String CERTIFICATE_VERSION = "certificateVersion";
   private static final String RECIPIENT_NAME = "recipientName";
   private static final String PERSON_ID = "personId";
+  private static final List<String> ISSUER_QUALIFICATIONS = List.of("Överläkare", "Läkare");
   private static final List<String> ISSUING_UNIT_INFO = List.of("address", "zipCeode", "city");
 
   private static final List<Category> CATEGORIES =
@@ -57,6 +58,7 @@ class ContentConverterTest {
           .recipientName(RECIPIENT_NAME)
           .personId(PERSON_ID)
           .issuerName(ISSUER_NAME)
+          .issuerQualifications(ISSUER_QUALIFICATIONS)
           .issuingUnit(ISSUING_UNIT)
           .issuingUnitInfo(ISSUING_UNIT_INFO)
           .signingDate(SIGN_DATE)
@@ -107,6 +109,12 @@ class ContentConverterTest {
   void shouldSetIssuerName() {
     final var response = contentConverter.convert(CERTIFICATE);
     assertEquals(ISSUER_NAME, response.getIssuerName());
+  }
+
+  @Test
+  void shouldSetIssuerQualifications() {
+    final var response = contentConverter.convert(CERTIFICATE);
+    assertEquals(ISSUER_QUALIFICATIONS, response.getIssuerQualifications());
   }
 
   @Test

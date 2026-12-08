@@ -18,15 +18,19 @@
  */
 package se.inera.intyg.certificateprintservice.playwright.certificate;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.Question;
+import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueTable;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueText;
 
 class ElementQuestionConverterTest {
+
+  private static final String QUESTION_BLOCK_CLASS = "break-inside-avoid";
 
   @Test
   void shouldReturnHtmlForQuestionWithoutSubQuestions() {
@@ -41,7 +45,11 @@ class ElementQuestionConverterTest {
             false);
 
     assertEquals(
-        "[<h3 class=\"text-sm font-bold pt-[1mm] px-[5mm]\">Name Question</h3>, <p class=\"text-sm italic px-[5mm]\">Example text for value</p>]",
+        """
+            [<div class="break-inside-avoid">
+             <h3 class="text-sm font-bold pt-[1mm] px-[5mm]">Name Question</h3>
+             <p class="text-sm italic px-[5mm]">Example text for value</p>
+            </div>]""",
         result.toString());
   }
 
@@ -66,7 +74,14 @@ class ElementQuestionConverterTest {
             true);
 
     assertEquals(
-        "[<h3 class=\"text-sm font-bold pt-[1mm] px-[5mm] text-neutral-600\">Name Question</h3>, <p class=\"text-sm italic px-[5mm]\">Example text for value</p>, <h3 class=\"text-sm font-bold pt-[1mm] px-[5mm] text-neutral-600\">Name Question 2</h3>, <p class=\"text-sm italic px-[5mm]\">Example text for value 2</p>]",
+        """
+            [<div class="break-inside-avoid">
+             <h3 class="text-sm font-bold pt-[1mm] px-[5mm] text-neutral-600">Name Question</h3>
+             <p class="text-sm italic px-[5mm]">Example text for value</p>
+            </div>, <div class="break-inside-avoid">
+             <h3 class="text-sm font-bold pt-[1mm] px-[5mm] text-neutral-600">Name Question 2</h3>
+             <p class="text-sm italic px-[5mm]">Example text for value 2</p>
+            </div>]""",
         result.toString());
   }
 
@@ -82,7 +97,63 @@ class ElementQuestionConverterTest {
             false);
 
     assertEquals(
-        "[<h3 class=\"text-sm font-bold pt-[1mm] px-[5mm]\"></h3>, <p class=\"text-sm italic px-[5mm]\">Example text for value</p>]",
+        """
+            [<div class="break-inside-avoid">
+             <h3 class="text-sm font-bold pt-[1mm] px-[5mm]"></h3>
+             <p class="text-sm italic px-[5mm]">Example text for value</p>
+            </div>]""",
         result.toString());
+  }
+
+  @Test
+  void shouldWrapSubQuestionInItsOwnBlockBesideTheParentBlock() {
+    final var result =
+        QuestionConverter.question(
+            Question.builder()
+                .id("ID")
+                .name("Name Question")
+                .value(ElementValueText.builder().text("Example text for value").build())
+                .subQuestions(
+                    List.of(
+                        Question.builder()
+                            .id("ID 2")
+                            .name("Name Sub Question")
+                            .value(ElementValueText.builder().text("Example sub value").build())
+                            .subQuestions(Collections.emptyList())
+                            .build()))
+                .build(),
+            false);
+
+    assertAll(
+        () -> assertEquals(2, result.size(), "Number of question blocks"),
+        () -> assertEquals(QUESTION_BLOCK_CLASS, result.get(0).className(), "Parent block class"),
+        () -> assertEquals(2, result.get(0).childrenSize(), "Parent block children"),
+        () -> assertEquals("Name Question", result.get(0).child(0).text(), "Parent heading"),
+        () -> assertEquals(QUESTION_BLOCK_CLASS, result.get(1).className(), "Sub block class"),
+        () -> assertEquals(2, result.get(1).childrenSize(), "Sub block children"),
+        () -> assertEquals("Name Sub Question", result.get(1).child(0).text(), "Sub heading"));
+  }
+
+  @Test
+  void shouldWrapTableValueTogetherWithItsHeading() {
+    final var result =
+        QuestionConverter.question(
+            Question.builder()
+                .id("ID")
+                .name("Name Question")
+                .value(
+                    ElementValueTable.builder()
+                        .headings(List.of("H1", "H2"))
+                        .values(List.of(List.of("D1", "D2"), List.of("D11", "D21")))
+                        .build())
+                .subQuestions(Collections.emptyList())
+                .build(),
+            false);
+
+    assertAll(
+        () -> assertEquals(1, result.size(), "Number of question blocks"),
+        () -> assertEquals(QUESTION_BLOCK_CLASS, result.get(0).className(), "Block class"),
+        () -> assertEquals("h3", result.get(0).child(0).tagName(), "Heading tag"),
+        () -> assertEquals("table", result.get(0).child(1).tagName(), "Value tag"));
   }
 }

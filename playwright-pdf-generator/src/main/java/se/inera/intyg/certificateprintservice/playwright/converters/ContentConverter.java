@@ -35,6 +35,7 @@ public class ContentConverter {
         .recipientName(metadata.getRecipientName())
         .personId(metadata.getPersonId())
         .issuerName(metadata.getIssuerName())
+        .issuerQualifications(metadata.getIssuerQualifications())
         .issuingUnit(metadata.getIssuingUnit())
         .issuingUnitInfo(metadata.getIssuingUnitInfo())
         .signDate(metadata.isSigned() ? metadata.getSigningDateAsString() : null)

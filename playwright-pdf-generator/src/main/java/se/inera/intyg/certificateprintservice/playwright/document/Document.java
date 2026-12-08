@@ -19,18 +19,17 @@
 package se.inera.intyg.certificateprintservice.playwright.document;
 
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.CONTENT;
-import static se.inera.intyg.certificateprintservice.playwright.document.Constants.SRC;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.STYLE;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.TITLE;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
-import javax.swing.text.html.HTML.Tag;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.jsoup.Jsoup;
+import org.jsoup.nodes.DataNode;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.springframework.core.io.Resource;
@@ -44,14 +43,14 @@ public class Document {
   String certificateName;
   String certificateType;
   String certificateVersion;
-  String tailWindScript;
+  String tailwindCss;
   boolean isDraft;
 
   public org.jsoup.nodes.Document build(Resource template, int headerHeight) throws IOException {
     final var document = document(template);
+    setTailwindStyle(document);
     setPageStyle(document, headerHeight);
     setTitle(document);
-    setTailWindScript(document);
     getElement(document, CONTENT).appendChild(content.create());
     return document;
   }
@@ -81,8 +80,9 @@ public class Document {
         template.getInputStream(), StandardCharsets.UTF_8.name(), "", Parser.xmlParser());
   }
 
-  private void setTailWindScript(org.jsoup.nodes.Document document) {
-    final var script = "data:text/javascript;base64, %s".formatted(tailWindScript);
-    document.getElementsByTag(Tag.SCRIPT.toString()).attr(SRC, script);
+  // Before the template's own CSS, so the template's rules win over Tailwind's at equal
+  // specificity.
+  private void setTailwindStyle(org.jsoup.nodes.Document document) {
+    getElement(document, STYLE).prependChild(new DataNode(tailwindCss));
   }
 }

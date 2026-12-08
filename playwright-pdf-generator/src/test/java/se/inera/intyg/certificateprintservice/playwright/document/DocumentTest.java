@@ -20,11 +20,10 @@ package se.inera.intyg.certificateprintservice.playwright.document;
 
 import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.CONTENT;
-import static se.inera.intyg.certificateprintservice.playwright.document.Constants.SCRIPT;
-import static se.inera.intyg.certificateprintservice.playwright.document.Constants.SRC;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.STYLE;
 import static se.inera.intyg.certificateprintservice.playwright.document.Constants.TITLE;
 
@@ -46,7 +45,7 @@ import org.springframework.core.io.Resource;
 @ExtendWith(MockitoExtension.class)
 class DocumentTest {
 
-  private static final String TAILWIND_CSS_SCRIPT = "tailwindCssScript";
+  private static final String TAILWIND_CSS = ".a > .b { color: red; }";
   private static final String CERTIFICATE_NAME = "certificateName";
   private static final String CERTIFICATE_TYPE = "certificateType";
   private static final String CERTIFICATE_VERSION = "certificateVersion";
@@ -68,7 +67,7 @@ class DocumentTest {
           .certificateName(CERTIFICATE_NAME)
           .certificateType(CERTIFICATE_TYPE)
           .certificateVersion(CERTIFICATE_VERSION)
-          .tailWindScript(TAILWIND_CSS_SCRIPT);
+          .tailwindCss(TAILWIND_CSS);
 
   private static final Resource template = new ClassPathResource(TEST_TEMPLATE_FILENAME);
   private static org.jsoup.nodes.Document jsoupDocument;
@@ -118,13 +117,16 @@ class DocumentTest {
     }
 
     @Test
-    void shouldSetTailwindScript() throws IOException {
-      final var elementBefore = jsoupDocument.getElementById(SCRIPT);
-      final var elementAfter = document.build(template, HEADER_HEIGHT).getElementById(SCRIPT);
-      assertNull(requireNonNull(elementBefore).attribute(SRC));
-      assertEquals(
-          "data:text/javascript;base64, %s".formatted(TAILWIND_CSS_SCRIPT),
-          requireNonNull(requireNonNull(elementAfter).attribute(SRC)).getValue());
+    void shouldSetTailwindStyle() throws IOException {
+      final var elementBefore = jsoupDocument.getElementById(STYLE);
+      final var elementAfter = document.build(template, HEADER_HEIGHT).getElementById(STYLE);
+      assertFalse(requireNonNull(elementBefore).data().contains(TAILWIND_CSS));
+      assertTrue(requireNonNull(elementAfter).data().contains(TAILWIND_CSS));
+    }
+
+    @Test
+    void shouldNotEscapeTailwindStyle() throws IOException {
+      assertTrue(document.build(template, HEADER_HEIGHT).html().contains(TAILWIND_CSS));
     }
   }
 
@@ -165,13 +167,16 @@ class DocumentTest {
     }
 
     @Test
-    void shouldSetTailwindScript() throws IOException {
-      final var elementBefore = jsoupDocument.getElementById(SCRIPT);
-      final var elementAfter = document.build(template, HEADER_HEIGHT).getElementById(SCRIPT);
-      assertNull(requireNonNull(elementBefore).attribute(SRC));
-      assertEquals(
-          "data:text/javascript;base64, %s".formatted(TAILWIND_CSS_SCRIPT),
-          requireNonNull(requireNonNull(elementAfter).attribute(SRC)).getValue());
+    void shouldSetTailwindStyle() throws IOException {
+      final var elementBefore = jsoupDocument.getElementById(STYLE);
+      final var elementAfter = document.build(template, HEADER_HEIGHT).getElementById(STYLE);
+      assertFalse(requireNonNull(elementBefore).data().contains(TAILWIND_CSS));
+      assertTrue(requireNonNull(elementAfter).data().contains(TAILWIND_CSS));
+    }
+
+    @Test
+    void shouldNotEscapeTailwindStyle() throws IOException {
+      assertTrue(document.build(template, HEADER_HEIGHT).html().contains(TAILWIND_CSS));
     }
   }
 }

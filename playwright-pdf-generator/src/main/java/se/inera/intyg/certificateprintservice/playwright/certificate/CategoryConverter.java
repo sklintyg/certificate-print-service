@@ -35,6 +35,7 @@ public class CategoryConverter {
     final var title =
         new Element(Tag.H2.toString())
             .addClass("text-base font-bold uppercase border-b border-black border-solid px-[5mm]")
+            .addClass("break-after-avoid")
             .text(category.getName());
 
     div.appendChild(title);

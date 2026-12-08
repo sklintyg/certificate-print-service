@@ -42,10 +42,12 @@ public class Metadata {
   String personId;
   String description;
   String issuerName;
+  List<String> issuerQualifications;
   String issuingUnit;
   List<String> issuingUnitInfo;
   GeneralPrintText generalPrintText;
   boolean revoked;
+  String watermarkText;
 
   public boolean isDraft() {
     return signingDate == null;

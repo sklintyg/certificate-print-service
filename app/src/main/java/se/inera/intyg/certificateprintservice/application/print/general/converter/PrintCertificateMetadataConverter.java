@@ -44,10 +44,12 @@ public class PrintCertificateMetadataConverter {
         .sentDate(metadata.getSentDate())
         .issuingUnitInfo(metadata.getUnitInformation())
         .issuerName(metadata.getIssuerName())
+        .issuerQualifications(metadata.getIssuerQualifications())
         .issuingUnit(metadata.getIssuingUnit())
         .canSendElectronically(metadata.isCanSendElectronically())
         .generalPrintText(convertToGeneralPrintText(metadata.getGeneralPrintText()))
         .revoked(metadata.isRevoked())
+        .watermarkText(metadata.getWatermarkText())
         .build();
   }
 

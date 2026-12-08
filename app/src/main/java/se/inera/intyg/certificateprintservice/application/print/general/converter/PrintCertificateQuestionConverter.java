@@ -20,9 +20,11 @@ package se.inera.intyg.certificateprintservice.application.print.general.convert
 
 import org.springframework.stereotype.Component;
 import se.inera.intyg.certificateprintservice.application.print.general.dto.PrintCertificateQuestionDTO;
+import se.inera.intyg.certificateprintservice.application.print.general.dto.value.ElementSimplifiedMessageLevel;
 import se.inera.intyg.certificateprintservice.application.print.general.dto.value.ElementSimplifiedValueLabeledList;
 import se.inera.intyg.certificateprintservice.application.print.general.dto.value.ElementSimplifiedValueLabeledText;
 import se.inera.intyg.certificateprintservice.application.print.general.dto.value.ElementSimplifiedValueList;
+import se.inera.intyg.certificateprintservice.application.print.general.dto.value.ElementSimplifiedValueMessage;
 import se.inera.intyg.certificateprintservice.application.print.general.dto.value.ElementSimplifiedValueTable;
 import se.inera.intyg.certificateprintservice.application.print.general.dto.value.ElementSimplifiedValueText;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.Question;
@@ -30,8 +32,10 @@ import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.val
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueLabeledList;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueLabeledText;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueList;
+import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueMessage;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueTable;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueText;
+import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.MessageLevel;
 
 @Component
 public class PrintCertificateQuestionConverter {
@@ -69,8 +73,23 @@ public class PrintCertificateQuestionConverter {
           .build();
     } else if (question.getValue() instanceof ElementSimplifiedValueLabeledText text) {
       return ElementValueLabeledText.builder().label(text.getLabel()).text(text.getText()).build();
+    } else if (question.getValue() instanceof ElementSimplifiedValueMessage message) {
+      return ElementValueMessage.builder()
+          .text(message.getText())
+          .level(messageLevel(message.getLevel()))
+          .build();
     }
 
     throw new IllegalArgumentException("Illegal value type");
+  }
+
+  private static MessageLevel messageLevel(ElementSimplifiedMessageLevel level) {
+    if (level == null) {
+      throw new IllegalArgumentException("Message value without level");
+    }
+    return switch (level) {
+      case INFO -> MessageLevel.INFO;
+      case OBSERVE -> MessageLevel.OBSERVE;
+    };
   }
 }

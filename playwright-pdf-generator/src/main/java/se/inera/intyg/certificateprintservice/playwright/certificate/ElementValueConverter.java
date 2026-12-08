@@ -25,6 +25,7 @@ import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.val
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueLabeledList;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueLabeledText;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueList;
+import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueMessage;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueTable;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueText;
 import se.inera.intyg.certificateprintservice.playwright.element.BasicElementFactory;
@@ -51,6 +52,10 @@ public class ElementValueConverter {
 
     if (elementValue instanceof ElementValueLabeledText labeledText) {
       return BasicElementFactory.labeledText(labeledText.getLabel(), labeledText.getText());
+    }
+
+    if (elementValue instanceof ElementValueMessage message) {
+      return BasicElementFactory.message(message.getText(), message.getLevel());
     }
 
     throw new IllegalStateException("No value converter for value type");

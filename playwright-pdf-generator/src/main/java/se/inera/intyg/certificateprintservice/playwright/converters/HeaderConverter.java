@@ -61,6 +61,9 @@ public class HeaderConverter {
     if (metadata.isRevoked()) {
       return Watermark.builder().watermarkText(Constants.WATERMARK_TEXT_REVOKED).build();
     }
+    if (metadata.getWatermarkText() != null && !metadata.getWatermarkText().isBlank()) {
+      return Watermark.builder().watermarkText(metadata.getWatermarkText()).build();
+    }
     return Watermark.builder().build();
   }
 

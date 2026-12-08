@@ -41,9 +41,14 @@ public class QuestionConverter {
       name.addClass("pt-[1mm] px-[5mm]");
     }
 
+    final var block =
+        new Element(Tag.DIV.toString())
+            .addClass("break-inside-avoid")
+            .appendChild(name)
+            .appendChild(ElementValueConverter.html(question.getValue()));
+
     final var list = new ArrayList<Element>();
-    list.add(name);
-    list.add(ElementValueConverter.html(question.getValue()));
+    list.add(block);
 
     question.getSubQuestions().forEach(subQuestion -> list.addAll(question(subQuestion, true)));
     return list;

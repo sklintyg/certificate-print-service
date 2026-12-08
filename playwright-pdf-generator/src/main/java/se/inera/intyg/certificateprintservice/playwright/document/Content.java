@@ -42,6 +42,7 @@ public class Content {
   String recipientName;
   String personId;
   String issuerName;
+  List<String> issuerQualifications;
   String issuingUnit;
   List<String> issuingUnitInfo;
   String signDate;
@@ -57,7 +58,6 @@ public class Content {
             ContentElementFactory.hiddenAccessibleHeader(
                 certificateName,
                 certificateType,
-                certificateVersion,
                 recipientName,
                 personId,
                 isDraft,
@@ -68,7 +68,12 @@ public class Content {
         .appendChildren(
             List.of(
                 ContentElementFactory.issuerInfo(
-                    issuerName, issuingUnit, issuingUnitInfo, signDate, isDraft),
+                    issuerName,
+                    issuerQualifications,
+                    issuingUnit,
+                    issuingUnitInfo,
+                    signDate,
+                    isDraft),
                 ContentElementFactory.certificateInformation(
                     certificateName, description, isCanSendElectronically)));
   }

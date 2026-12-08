@@ -50,9 +50,11 @@ class ElementCategoryConverterTest {
     assertEquals(
         """
             <div class="box-decoration-clone border border-solid border-black mb-[5mm] pb-[3mm]">
-             <h2 class="text-base font-bold uppercase border-b border-black border-solid px-[5mm]">Name Category</h2>
-             <h3 class="text-sm font-bold pt-[1mm] px-[5mm]">Name Question</h3>
-             <p class="text-sm italic px-[5mm]">Example text for value</p>
+             <h2 class="text-base font-bold uppercase border-b border-black border-solid px-[5mm] break-after-avoid">Name Category</h2>
+             <div class="break-inside-avoid">
+              <h3 class="text-sm font-bold pt-[1mm] px-[5mm]">Name Question</h3>
+              <p class="text-sm italic px-[5mm]">Example text for value</p>
+             </div>
             </div>""",
         result.toString());
   }

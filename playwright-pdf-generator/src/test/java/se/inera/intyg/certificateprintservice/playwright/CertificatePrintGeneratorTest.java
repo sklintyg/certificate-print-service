@@ -127,7 +127,7 @@ class CertificatePrintGeneratorTest {
           .build();
 
   private static final Resource TEMPLATE = new ClassPathResource("testCertificateTemplate.html");
-  private static final Resource TAILWIND = new ClassPathResource("testTailwindScript.js");
+  private static final Resource TAILWIND = new ClassPathResource("testTailwind.css");
   private static final byte[] PDF = "pdf".getBytes();
 
   @Nested
@@ -136,6 +136,7 @@ class CertificatePrintGeneratorTest {
     @BeforeEach
     void setup() throws Exception {
       ReflectionTestUtils.setField(certificatePrintGenerator, "template", TEMPLATE);
+      ReflectionTestUtils.setField(certificatePrintGenerator, "tailwindCss", "");
       when(browserPool.borrowObject()).thenReturn(playwrightBrowser);
       when(playwrightBrowser.getBrowserContext()).thenReturn(browserContext);
       when(browserContext.newPage()).thenReturn(page);
@@ -162,8 +163,8 @@ class CertificatePrintGeneratorTest {
   }
 
   @Test
-  void shouldProcessTailwindScriptSuccessfully() {
-    ReflectionTestUtils.setField(certificatePrintGenerator, "tailwindScript", TAILWIND);
+  void shouldProcessTailwindStylesheetSuccessfully() {
+    ReflectionTestUtils.setField(certificatePrintGenerator, "tailwindStylesheet", TAILWIND);
     assertDoesNotThrow(() -> certificatePrintGenerator.afterPropertiesSet());
   }
 }

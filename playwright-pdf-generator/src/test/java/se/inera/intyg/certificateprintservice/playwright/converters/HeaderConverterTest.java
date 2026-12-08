@@ -60,6 +60,7 @@ class HeaderConverterTest {
   private static final RightMarginInfo RIGHT_MARGIN_INFO = RightMarginInfo.builder().build();
   private static final Watermark WATERMARK = Watermark.builder().build();
   private static final int HEADER_HEIGHT = 77;
+  private static final String LOCKED_DRAFT_WATERMARK_TEXT = "LÅST UTKAST";
 
   private static final Metadata METADATA =
       Metadata.builder()
@@ -178,6 +179,32 @@ class HeaderConverterTest {
     void shouldSetWatermarkTextToMakuleratWhenRevoked() {
       final var response = headerConverter.convert(revokedMetadata);
       assertEquals("MAKULERAT", response.getWatermark().getWatermarkText());
+    }
+
+    @Test
+    void shouldSetWatermarkTextToMakuleratWhenRevokedAndWatermarkTextIsSet() {
+      final var revokedWithWatermarkText =
+          Metadata.builder().revoked(true).watermarkText(LOCKED_DRAFT_WATERMARK_TEXT).build();
+      final var response = headerConverter.convert(revokedWithWatermarkText);
+      assertEquals("MAKULERAT", response.getWatermark().getWatermarkText());
+    }
+  }
+
+  @Nested
+  class WatermarkText {
+
+    @Test
+    void shouldSetWatermarkTextFromMetadataWhenDraft() {
+      final var draft = Metadata.builder().watermarkText(LOCKED_DRAFT_WATERMARK_TEXT).build();
+      final var response = headerConverter.convert(draft);
+      assertEquals(LOCKED_DRAFT_WATERMARK_TEXT, response.getWatermark().getWatermarkText());
+    }
+
+    @Test
+    void shouldSetWatermarkTextToUtkastWhenWatermarkTextIsBlank() {
+      final var draft = Metadata.builder().watermarkText(" ").build();
+      final var response = headerConverter.convert(draft);
+      assertEquals("UTKAST", response.getWatermark().getWatermarkText());
     }
   }
 

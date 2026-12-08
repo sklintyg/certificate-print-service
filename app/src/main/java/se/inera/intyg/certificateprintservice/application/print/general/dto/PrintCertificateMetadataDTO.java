@@ -45,10 +45,12 @@ public class PrintCertificateMetadataDTO {
   String personId;
   String description;
   String issuerName;
+  List<String> issuerQualifications;
   String issuingUnit;
   List<String> unitInformation;
   GeneralPrintTextDTO generalPrintText;
   boolean revoked;
+  String watermarkText;
 
   @JsonPOJOBuilder(withPrefix = "")
   public static class PrintCertificateMetadataDTOBuilder {}

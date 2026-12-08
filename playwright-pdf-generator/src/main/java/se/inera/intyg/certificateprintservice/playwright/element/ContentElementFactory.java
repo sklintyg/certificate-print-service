@@ -21,6 +21,8 @@ package se.inera.intyg.certificateprintservice.playwright.element;
 import static se.inera.intyg.certificateprintservice.playwright.element.ElementProvider.element;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import javax.swing.text.html.HTML.Tag;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -34,18 +36,19 @@ public class ContentElementFactory {
   private static final String SIGN_INFO = "Intyget signerades:";
   private static final String SEND_CERTIFICATE_TEXT = "Skicka intyg till mottagare";
   private static final String HANDLE_CERTIFICATE_TEXT =
-      "Du kan hantera ditt intyg genom att logga in på 1177.se Där kan du till exempel skicka intyget till mottagaren";
+      "Du kan hantera ditt intyg genom att logga in på 1177.se. Där kan du till exempel skicka intyget till mottagaren.";
   private static final String SEND_CERTIFICATE_TEXT_HANDLE_CERTIFICATE = "Hantera intyg";
   private static final String HANDLE_CERTIFICATE_TEXT_HANDLE_CERTIFICATE =
       "Du kan hantera ditt intyg genom att logga in på 1177.se";
 
   private static final String INVISIBLE_STYLE =
       "absolute h-px w-[17cm] text-[1px] -z-50 text-white";
+  private static final String SECTION_STYLE = "grid mt-[5mm]";
+  private static final String SECTION_HEADING_STYLE = "font-bold";
 
   public static Element hiddenAccessibleHeader(
       String name,
       String type,
-      String version,
       String recipientName,
       String personId,
       boolean isDraft,
@@ -58,7 +61,7 @@ public class ContentElementFactory {
                 element(Tag.P)
                     .addClass(INVISIBLE_STYLE)
                     .text("Person- /samordningsnr %s".formatted(personId)),
-                element(Tag.H1).addClass(INVISIBLE_STYLE).text("%s".formatted(type)),
+                element(Tag.H1).addClass(INVISIBLE_STYLE).text("%s (%s)".formatted(name, type)),
                 element(Tag.P)
                     .addClass(INVISIBLE_STYLE)
                     .text(
@@ -71,11 +74,16 @@ public class ContentElementFactory {
   }
 
   public static Element issuerInfo(
-      String name, String unit, List<String> unitInfo, String signDate, boolean isDraft) {
+      String name,
+      List<String> issuerQualifications,
+      String unit,
+      List<String> unitInfo,
+      String signDate,
+      boolean isDraft) {
     final var issuerInfo = element(Tag.DIV).addClass("break-inside-avoid");
 
     if (!isDraft) {
-      issuerInfo.appendChild(issuerName(name));
+      issuerInfo.appendChild(issuerNameAndQualifications(name, issuerQualifications));
     }
 
     issuerInfo.appendChild(contactInfo(unit, unitInfo));
@@ -87,31 +95,50 @@ public class ContentElementFactory {
     return issuerInfo;
   }
 
-  private static Element issuerName(String issuerName) {
-    return element(Tag.DIV)
-        .addClass("grid mt-[5mm]")
-        .appendChildren(
-            List.of(
-                element(Tag.P).addClass("font-bold").text(ISSUER),
-                element(Tag.P).text(issuerName)));
+  private static Element issuerNameAndQualifications(
+      String issuerName, List<String> issuerQualifications) {
+    final var issuerNameElement =
+        element(Tag.DIV)
+            .addClass(SECTION_STYLE)
+            .appendChildren(
+                List.of(
+                    element(Tag.P).addClass(SECTION_HEADING_STYLE).text(ISSUER),
+                    element(Tag.P).text(issuerName)));
+
+    final var qualifications = joinQualifications(issuerQualifications);
+    if (!qualifications.isEmpty()) {
+      issuerNameElement.appendChild(element(Tag.P).text(qualifications));
+    }
+
+    return issuerNameElement;
+  }
+
+  private static String joinQualifications(List<String> issuerQualifications) {
+    if (issuerQualifications == null) {
+      return "";
+    }
+    return issuerQualifications.stream()
+        .filter(Objects::nonNull)
+        .filter(qualification -> !qualification.isBlank())
+        .collect(Collectors.joining(", "));
   }
 
   private static Element contactInfo(String issuingUnit, List<String> issuingUnitInfo) {
     return element(Tag.DIV)
-        .addClass("grid mt-[5mm]")
+        .addClass(SECTION_STYLE)
         .appendChildren(
             List.of(
-                element(Tag.P).addClass("font-bold").text(CONTACT_INFO),
+                element(Tag.P).addClass(SECTION_HEADING_STYLE).text(CONTACT_INFO),
                 element(Tag.P).text(issuingUnit)))
         .appendChildren(issuingUnitInfo.stream().map(i -> element(Tag.P).text(i)).toList());
   }
 
   private static Element signingDate(String signDate) {
     return element(Tag.DIV)
-        .addClass("grid mt-[5mm]")
+        .addClass(SECTION_STYLE)
         .appendChildren(
             List.of(
-                element(Tag.P).addClass("font-bold").text(SIGN_INFO),
+                element(Tag.P).addClass(SECTION_HEADING_STYLE).text(SIGN_INFO),
                 element(Tag.P).text(signDate)));
   }
 

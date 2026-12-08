@@ -1,17 +1,64 @@
-tasks.register('downloadTailwindCSS') {
+def tailwindCliName = {
+    def os = System.getProperty('os.name').toLowerCase()
+    def arch = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? 'arm64' : 'x64'
+    if (os.contains('win')) return "tailwindcss-windows-${arch}.exe"
+    if (os.contains('mac')) return "tailwindcss-macos-${arch}"
+    return "tailwindcss-linux-${arch}"
+}().toString()
+def tailwindCli = layout.buildDirectory.file("tailwind/${tailwindVersion}/${tailwindCliName}")
+
+// From https://github.com/tailwindlabs/tailwindcss/releases/download/v<version>/sha256sums.txt
+def tailwindCliSha256 = [
+        '3.4.16': [
+                'tailwindcss-linux-arm64'      : '1e6746bba6f3d34d7550889a1a009ab90ee3794a5ebce60ed10688ad10680a87',
+                'tailwindcss-linux-x64'        : '33f254b54c8754f16efbe2be1de38ca25192630dc36f164595a770d4bbf4d893',
+                'tailwindcss-macos-arm64'      : '01751c6019c1b4bf787d2e0b1f221bef1bcc010cef55313fc0691f3b6a3b676f',
+                'tailwindcss-macos-x64'        : '220962a6f371fc31605f89569ad647309cbd83471cd8c29b83f235a501c39dce',
+                'tailwindcss-windows-arm64.exe': 'a3c30434d9e72bfecd4b7d69ae70f8077c61b1d36b141ddaefb595550985bb68',
+                'tailwindcss-windows-x64.exe'  : 'ec5ca0d0c1d55d163afcb42a4fff730d240430afd433be00c005473dd87589c8',
+        ],
+]
+
+tasks.register('downloadTailwindCli') {
+    def expectedSha256 = tailwindCliSha256[tailwindVersion.toString()]?.get(tailwindCliName)
+    inputs.property('sha256', expectedSha256 ?: '')
+    outputs.file(tailwindCli)
     doLast {
-        String tailwindCSSFilePath = "${layout.buildDirectory.get()}/resources/main/templates/tailwindCSS.js"
-        File file = new File(tailwindCSSFilePath)
-        if (!file.exists()) {
-            URI.create("https://cdn.tailwindcss.com/${tailwindVersion}").toURL().withInputStream {
-                i -> file.withOutputStream { it << i }
-            }
+        if (!expectedSha256) {
+            throw new GradleException("No SHA-256 checksum pinned for ${tailwindCliName} v${tailwindVersion}, add it to tailwindCliSha256")
         }
+        File file = tailwindCli.get().asFile
+        File tmp = new File(file.parentFile, "${file.name}.tmp")
+        file.parentFile.mkdirs()
+        URI.create("https://github.com/tailwindlabs/tailwindcss/releases/download/v${tailwindVersion}/${tailwindCliName}").toURL().withInputStream {
+            i -> tmp.withOutputStream { it << i }
+        }
+        def actualSha256 = java.security.MessageDigest.getInstance('SHA-256').digest(tmp.bytes).encodeHex().toString()
+        if (actualSha256 != expectedSha256) {
+            tmp.delete()
+            throw new GradleException("SHA-256 mismatch for ${tailwindCliName} v${tailwindVersion}: expected ${expectedSha256}, got ${actualSha256}")
+        }
+        file.delete()
+        tmp.renameTo(file)
+        file.setExecutable(true)
     }
 }
 
-processResources {
-    finalizedBy downloadTailwindCSS
+// The generated stylesheet is checked in, so the build needs neither the network nor the CLI.
+// Run this task after adding or changing Tailwind classes in the Java code, and commit the result.
+// TailwindCssCoverageTest fails if a class used in the code is missing from the stylesheet.
+tasks.register('updateTailwindCss', Exec) {
+    group = 'build'
+    description = 'Regenerates src/main/resources/templates/tailwind.css with the Tailwind CLI.'
+    dependsOn 'downloadTailwindCli'
+    inputs.files(fileTree('src/main/java'), 'tailwind.config.js', 'src/main/tailwind/input.css')
+    outputs.file('src/main/resources/templates/tailwind.css')
+    workingDir projectDir
+    commandLine tailwindCli.get().asFile,
+            '--config', 'tailwind.config.js',
+            '--input', 'src/main/tailwind/input.css',
+            '--output', 'src/main/resources/templates/tailwind.css',
+            '--minify'
 }
 
 dependencies {

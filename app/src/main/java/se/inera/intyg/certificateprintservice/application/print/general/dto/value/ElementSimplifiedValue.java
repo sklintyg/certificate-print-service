@@ -28,7 +28,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
   @Type(value = ElementSimplifiedValueText.class, name = "TEXT"),
   @Type(value = ElementSimplifiedValueTable.class, name = "TABLE"),
   @Type(value = ElementSimplifiedValueLabeledList.class, name = "LABELED_LIST"),
-  @Type(value = ElementSimplifiedValueLabeledText.class, name = "LABELED_TEXT")
+  @Type(value = ElementSimplifiedValueLabeledText.class, name = "LABELED_TEXT"),
+  @Type(value = ElementSimplifiedValueMessage.class, name = "MESSAGE")
 })
 public interface ElementSimplifiedValue {
 

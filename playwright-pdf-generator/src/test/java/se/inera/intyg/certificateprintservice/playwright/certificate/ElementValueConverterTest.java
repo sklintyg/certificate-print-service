@@ -22,12 +22,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueLabeledList;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueLabeledText;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueList;
+import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueMessage;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueTable;
 import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.ElementValueText;
+import se.inera.intyg.certificateprintservice.pdfgenerator.api.general.model.value.MessageLevel;
 import se.inera.intyg.certificateprintservice.playwright.element.BasicElementFactory;
+import se.inera.intyg.certificateprintservice.playwright.element.MessageIcon;
 
 class ElementValueConverterTest {
 
@@ -111,6 +116,28 @@ class ElementValueConverterTest {
               <p class="text-sm italic px-[5mm]">Example 2</p>
              </div>
             </div>""",
+        result.toString());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"INFO, #1775d3, #f6fafe", "OBSERVE, #bd7100, #fffbf2"})
+  void shouldReturnValueForMessage(MessageLevel level, String border, String background) {
+    final var result =
+        ElementValueConverter.html(
+            ElementValueMessage.builder()
+                .text("Synskärpa <b>under 0,5</b> & mer")
+                .level(level)
+                .build());
+
+    assertEquals(
+        """
+            <div style="margin: 1mm 5mm; padding: 2mm 3mm; border: 1px solid %s; \
+            background-color: %s; color: #383d42; \
+            display: flex; gap: 8px; align-items: flex-start;">
+             <img style="width: 24px; height: 24px; flex-shrink: 0;" src="%s" alt="">
+             <p class="text-sm leading-[23px]">Synskärpa &lt;b&gt;under 0,5&lt;/b&gt; &amp; mer</p>
+            </div>"""
+            .formatted(border, background, MessageIcon.dataUri(level)),
         result.toString());
   }
 }

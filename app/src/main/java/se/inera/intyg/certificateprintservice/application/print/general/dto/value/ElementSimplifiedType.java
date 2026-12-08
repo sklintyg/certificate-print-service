@@ -23,5 +23,6 @@ public enum ElementSimplifiedType {
   LIST,
   TABLE,
   LABELED_LIST,
-  LABELED_TEXT
+  LABELED_TEXT,
+  MESSAGE
 }

@@ -20,9 +20,9 @@ package se.inera.intyg.certificateprintservice.playwright;
 
 import com.microsoft.playwright.Page.PdfOptions;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Base64;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -49,19 +49,19 @@ public class CertificatePrintGenerator implements PrintCertificateGenerator, Ini
   @Value("classpath:templates/certificateTemplate.html")
   private Resource template;
 
-  @Value("classpath:templates/tailwindCSS.js")
-  private Resource tailwindScript;
+  @Value("classpath:templates/tailwind.css")
+  private Resource tailwindStylesheet;
 
   private final BrowserPool browserPool;
   private final ContentConverter contentConverter;
   private final FooterConverter footerConverter;
   private final HeaderConverter headerConverter;
   private final CertificatePrintEventPublisher certificatePrintEventPublisher;
-  private String tailwindCSS;
+  private String tailwindCss;
 
   @Override
   public void afterPropertiesSet() throws Exception {
-    tailwindCSS = new String(Base64.getEncoder().encode(tailwindScript.getContentAsByteArray()));
+    tailwindCss = tailwindStylesheet.getContentAsString(StandardCharsets.UTF_8);
   }
 
   @Override
@@ -101,7 +101,7 @@ public class CertificatePrintGenerator implements PrintCertificateGenerator, Ini
               .certificateName(metadata.getName())
               .certificateType(metadata.getTypeId())
               .certificateVersion(metadata.getVersion())
-              .tailWindScript(tailwindCSS)
+              .tailwindCss(tailwindCss)
               .isDraft(metadata.isDraft())
               .build();
 
